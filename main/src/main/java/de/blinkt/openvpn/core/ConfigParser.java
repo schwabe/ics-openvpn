@@ -1033,12 +1033,27 @@ public class ConfigParser {
 
     //! Generate options for custom options
     private String getOptionStrings(Vector<Vector<String>> option) {
+        /* Options are getting inlined in the custom options */
+        Vector<String> inlineOptionsNames = new Vector<>();
+        inlineOptionsNames.add("extra-certs");
+        inlineOptionsNames.add("tls-crypt");   // for connections
+        inlineOptionsNames.add("tls-crypt-v2");
+        inlineOptionsNames.add("tls-auth");
+        inlineOptionsNames.add("http-proxy-user-pass");
+
         String custom = "";
         for (Vector<String> optionsline : option) {
             if (!ignoreThisOption(optionsline)) {
                 // Check if option had been inlined and inline again
-                if (optionsline.size() == 2 &&
-                        "extra-certs".equals(optionsline.get(0))) {
+                boolean inlineOption = false;
+
+                for (String  optionName: inlineOptionsNames)
+                {
+                    if (optionName.equals(optionsline.get(0)))
+                        inlineOption = true;
+                }
+
+                if (optionsline.size() == 2 &&inlineOption) {
                     custom += VpnProfile.insertFileData(optionsline.get(0), optionsline.get(1));
                 } else {
                     for (String arg : optionsline)

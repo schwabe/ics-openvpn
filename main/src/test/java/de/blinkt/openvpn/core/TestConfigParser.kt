@@ -445,4 +445,53 @@ remote home.evil.cloud 65443 udp
 
     }
 
+    val tlsCryptinConnectionsConf = """
+        client
+        dev tun
+        <connection>
+        remote vpn.example.net 443 tcp-client
+        <tls-crypt-v2>
+        -----BEGIN OpenVPN tls-crypt-v2 client key-----
+        ...
+        -----END OpenVPN tls-crypt-v2 client key-----
+        </tls-crypt-v2>
+        </connection>
+        <connection>
+        remote vpn.example.net 8443 tcp-client
+        <tls-crypt>
+        -----BEGIN OpenVPN Static key V1-----
+        random tls-crypt key
+        -----END OpenVPN Static key V1-----
+        </tls-crypt>
+        </connection>
+        <ca>
+           fake ca 
+        </ca>
+        <cert>
+        fake cert
+        </cert>
+        <key>
+        fake key
+        </key>
+    """.trimIndent()
+
+    @Test
+    fun testTlsCryptinConnections()
+    {
+        val cp = ConfigParser()
+        cp.parseConfig(StringReader(tlsCryptinConnectionsConf))
+        val vp = cp.convertProfile()
+
+        val outConfig = vp.getConfigFile(ApplicationProvider.getApplicationContext(), false)
+
+        val expectedConnectionSubstring = """
+        <tls-crypt-v2>
+        -----BEGIN OpenVPN tls-crypt-v2 client key-----
+        ...
+        -----END OpenVPN tls-crypt-v2 client key-----
+        </tls-crypt-v2>""".trimIndent();
+
+        Assert.assertTrue(outConfig.contains(expectedConnectionSubstring))
+    }
+
 }

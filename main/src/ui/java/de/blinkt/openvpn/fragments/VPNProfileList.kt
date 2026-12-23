@@ -492,17 +492,15 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
             if (profile != null) onAddOrDuplicateProfile(profile)
         }
 
-        if (resultCode != Activity.RESULT_OK) return
 
         if (requestCode == EDIT_VPN_CONFIG) {
-            val configuredVPN = data!!.getStringExtra(VpnProfile.EXTRA_PROFILEUUID)
-
-            val profile = ProfileManager.get(getActivity(), configuredVPN)
-            profile.addChangeLogEntry("Profile edited by user")
-            ProfileManager.saveProfile(getActivity(), profile)
             // Name could be modified, reset List adapter
             setListAdapter()
-        } else if (requestCode == SELECT_PROFILE) {
+            return
+        }
+        if (resultCode != Activity.RESULT_OK) return
+
+        if (requestCode == SELECT_PROFILE) {
             val fileData = data!!.getStringExtra(FileSelect.RESULT_DATA)
             val uri = Uri.Builder().path(fileData).scheme("file").build()
 

@@ -508,5 +508,6 @@
     <string name="local_network_permission_summary">Allows to connect to a VPN server on the local network.</string>
     <string name="openvpn3_different_proxy">OpenVPN 3 C++ implementation does not support different proxy settings per remote</string>
     <string name="auth_retry_interact_not_supported">The configuration uses auth-retry interact is not supported.</string>
+    <string name="profile_history">profile history</string>
 
 </resources>

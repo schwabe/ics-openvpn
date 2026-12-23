@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
+import de.blinkt.openvpn.BuildConfig
 import de.blinkt.openvpn.R
 import de.blinkt.openvpn.VpnProfile
 import de.blinkt.openvpn.core.ProfileManager
@@ -29,6 +30,7 @@ import de.blinkt.openvpn.fragments.Settings_Obscure
 import de.blinkt.openvpn.fragments.Settings_Routing
 import de.blinkt.openvpn.fragments.Settings_UserEditable
 import de.blinkt.openvpn.fragments.ShowConfigFragment
+import de.blinkt.openvpn.fragments.ShowProfileHistory
 import de.blinkt.openvpn.fragments.VPNProfileList
 import de.blinkt.openvpn.views.ScreenSlidePagerAdapter
 
@@ -135,6 +137,8 @@ class VPNPreferences : BaseActivity(), VpnStatus.ProfileNotifyListener {
             mPagerAdapter.addTab(R.string.vpn_allowed_apps, Settings_Allowed_Apps::class.java)
         }
         mPagerAdapter.addTab(R.string.generated_config, ShowConfigFragment::class.java)
+        if (BuildConfig.DEBUG)
+            mPagerAdapter.addTab(R.string.profile_history, ShowProfileHistory::class.java)
 
 
         mPager.setAdapter(mPagerAdapter)
@@ -149,10 +153,18 @@ class VPNPreferences : BaseActivity(), VpnStatus.ProfileNotifyListener {
         setContentView(rootview)
     }
 
+    fun saveProfile()
+    {
+        if (mProfile == null)
+            return
 
-    override fun onBackPressed() {
-        setResult(RESULT_OK, intent)
-        super.onBackPressed()
+        mProfile!!.addChangeLogEntry("Profile edited by user")
+        ProfileManager.saveProfile(this, mProfile)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        saveProfile()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

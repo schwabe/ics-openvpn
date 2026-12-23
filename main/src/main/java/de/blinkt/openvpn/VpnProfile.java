@@ -181,7 +181,7 @@ public class VpnProfile implements Serializable, Cloneable {
     public boolean mDpc1protocol = false;
 
 
-    static class ChangeLogEntry implements Serializable {
+    public static class ChangeLogEntry implements Serializable {
         @Serial
         private static final long serialVersionUID = 6032413096860917402L;
 

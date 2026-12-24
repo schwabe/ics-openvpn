@@ -103,7 +103,11 @@ public class Connection implements Serializable, Cloneable {
         if (configForOvpn3 && mProxyType != ProxyType.NONE) {
             return false;
         }
-        return TextUtils.isEmpty(mCustomConfiguration) || !mUseCustomConfig;
+        return !customConfigUsed();
+    }
+
+    public boolean customConfigUsed() {
+        return !TextUtils.isEmpty(mCustomConfiguration) && mUseCustomConfig;
     }
 
     public int getTimeout() {

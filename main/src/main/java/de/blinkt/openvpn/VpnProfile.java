@@ -479,7 +479,7 @@ public class VpnProfile implements Serializable, Cloneable {
 
         boolean canUsePlainRemotes = true;
 
-        if (mConnections.length == 1) {
+        if (mConnections.length == 1 && !mConnections[0].customConfigUsed()) {
             cfg.append(mConnections[0].getConnectionBlock(configForOvpn3));
         } else {
             for (Connection conn : mConnections) {
@@ -497,6 +497,7 @@ public class VpnProfile implements Serializable, Cloneable {
                 }
             }
         }
+
         if (configForOvpn3 && mConnections.length >= 1){
             /* OpenVPN 3 also supports proxy options as global config options, use the ones
              * from the first entry since we refuse generating config if they are not all

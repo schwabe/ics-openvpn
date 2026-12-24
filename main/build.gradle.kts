@@ -33,7 +33,7 @@ android {
     ndkVersion = "30.0.14904198"
 
     defaultConfig {
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
         //targetSdkPreview = "UpsideDownCake"
         versionCode = 225

@@ -19,11 +19,13 @@ import android.widget.ListView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.components.AxisBase
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
-import com.github.mikephil.charting.formatter.ValueFormatter
+import com.github.mikephil.charting.data.LineDataSet.*
+import com.github.mikephil.charting.formatter.IAxisValueFormatter
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet
 import de.blinkt.openvpn.R
 import de.blinkt.openvpn.core.OpenVPNManagement
@@ -195,15 +197,15 @@ class GraphFragment : Fragment(), ByteCountListener {
 
             // apply styling
             // holder.chart.setValueTypeface(mTf);
-            holder.chart.getDescription().setEnabled(false)
-            holder.chart.setDrawGridBackground(false)
-            holder.chart.getLegend().setTextColor(mTextColour)
+            holder.chart.description.isEnabled = false
+            holder.chart.isDrawGridBackgroundEnabled = false
+            holder.chart.legend.textColor = mTextColour
 
-            val xAxis = holder.chart.getXAxis()
-            xAxis.setPosition(XAxis.XAxisPosition.BOTTOM)
-            xAxis.setDrawGridLines(false)
-            xAxis.setDrawAxisLine(true)
-            xAxis.setTextColor(mTextColour)
+            val xAxis = holder.chart.xAxis
+            xAxis.position = XAxis.XAxisPosition.BOTTOM
+            xAxis.isDrawGridLinesEnabled = false
+            xAxis.isDrawAxisLineEnabled = true
+            xAxis.textColor = mTextColour
 
             when (position) {
                 TIME_PERIOD_HOURS -> holder.title.setText(R.string.avghour)
@@ -211,37 +213,38 @@ class GraphFragment : Fragment(), ByteCountListener {
                 else -> holder.title.setText(R.string.last5minutes)
             }
 
-            xAxis.valueFormatter = object : ValueFormatter() {
-                override fun getFormattedValue(value: Float): String {
+            xAxis.valueFormatter = object : IAxisValueFormatter  {
+                override fun getFormattedValue(value: Float, axis: AxisBase): String {
                     when (position) {
                         TIME_PERIOD_HOURS -> return String.format(
                             Locale.getDefault(),
                             "%.0f\u2009h ago",
-                            (xAxis.getAxisMaximum() - value) / 10 / 3600
+                            (xAxis.axisMaximum - value) / 10 / 3600
                         )
 
                         TIME_PERIOD_MINUTES -> return String.format(
                             Locale.getDefault(),
                             "%.0f\u2009m ago",
-                            (xAxis.getAxisMaximum() - value) / 10 / 60
+                            (xAxis.axisMaximum - value) / 10 / 60
                         )
 
                         else -> return String.format(
                             Locale.getDefault(),
                             "%.0f\u2009s ago",
-                            (xAxis.getAxisMaximum() - value) / 10
+                            (xAxis.axisMaximum - value) / 10
                         )
                     }
                 }
             }
-            xAxis.setLabelCount(5)
+            xAxis.labelCount = 5
 
-            val yAxis = holder.chart.getAxisLeft()
-            yAxis.setLabelCount(5, false)
+            val yAxis = holder.chart.axisLeft
+            yAxis.labelCount = 5
+            yAxis.isForceLabelsEnabled = false
 
-            val res = getActivity()!!.getResources()
-            yAxis.valueFormatter = object : ValueFormatter() {
-                override fun getFormattedValue(value: Float): String {
+            val res = requireContext().resources
+            yAxis.valueFormatter = object : IAxisValueFormatter {
+                override fun getFormattedValue(value: Float, axis: AxisBase): String {
                     var value = value
                     if (mLogScale && value < 2.1f) return "< 100\u2009bit/s"
                     if (mLogScale) value = 10.0.pow(value.toDouble()).toFloat() / 8
@@ -249,12 +252,12 @@ class GraphFragment : Fragment(), ByteCountListener {
                     return OpenVPNService.humanReadableByteCount(value.toLong(), true, res)
                 }
             }
-            yAxis.setTextColor(mTextColour)
+            yAxis.textColor = mTextColour
 
-            holder.chart.getAxisRight().setEnabled(false)
+            holder.chart.axisRight.isEnabled = false
 
             val data = getDataSet(position)
-            val ymax = data.getYMax()
+            val ymax = data.yMax
 
             if (mLogScale) {
                 yAxis.axisMinimum = 2f
@@ -266,10 +269,14 @@ class GraphFragment : Fragment(), ByteCountListener {
                 yAxis.labelCount = 6
             }
 
-            if (data.getDataSetByIndex(0).getEntryCount() < 3) holder.chart!!.setData(null)
-            else holder.chart.setData(data)
+            data.getDataSetByIndex(0)?.let {
+                if (it.entryCount < 3)
+                    holder.chart.data = null
+                else
+                    holder.chart.data = data
+            }
 
-            holder.chart.setNoDataText(getString(R.string.notenoughdata))
+            holder.chart.noDataText  = getString(R.string.notenoughdata)
 
             holder.chart.invalidate()
 
@@ -278,8 +285,8 @@ class GraphFragment : Fragment(), ByteCountListener {
         }
 
         fun getDataSet(timeperiod: Int): LineData {
-            val dataIn = LinkedList<Entry?>()
-            val dataOut = LinkedList<Entry?>()
+            val dataIn = LinkedList<Entry<Nothing>>()
+            val dataOut = LinkedList<Entry<Nothing>>()
 
             val interval: Long
             val totalInterval: Long
@@ -372,7 +379,7 @@ class GraphFragment : Fragment(), ByteCountListener {
                 dataOut.add(Entry(((now - firstTimestamp) / 100).toFloat(), zeroValue))
             }
 
-            val dataSets = ArrayList<ILineDataSet?>()
+            val dataSets = ArrayList<ILineDataSet<Nothing>>()
 
 
             val indata = LineDataSet(dataIn, getString(R.string.data_in))
@@ -387,18 +394,18 @@ class GraphFragment : Fragment(), ByteCountListener {
             return LineData(dataSets)
         }
 
-        fun setLineDataAttributes(dataSet: LineDataSet, colour: Int) {
+        fun setLineDataAttributes(dataSet: LineDataSet<Nothing>, colour: Int) {
             dataSet.lineWidth = 2f
             dataSet.circleRadius = 1f
-            dataSet.setDrawCircles(true)
-            dataSet.setCircleColor(mColourPoint)
-            dataSet.setDrawFilled(true)
+            dataSet.isDrawCirclesEnabled = true
+            dataSet.circleColor = mColourPoint
+            dataSet.isDrawFilledEnabled = true
             dataSet.fillAlpha = 42
             dataSet.fillColor = colour
             dataSet.color = colour
-            dataSet.mode = LineDataSet.Mode.LINEAR
+            dataSet.mode = Mode.LINEAR
 
-            dataSet.setDrawValues(false)
+            dataSet.isDrawValuesEnabled = false
             dataSet.valueTextColor = mTextColour
         }
     }

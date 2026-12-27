@@ -1,0 +1,11 @@
+  -keep class de.blinkt.openvpn.VpnProfile
+  -keep class de.blinkt.openvpn.VpnProfile$ChangeLogEntry
+  -keep class de.blinkt.openvpn.core.Connection
+  -keep class de.blinkt.openvpn.core.Connection$ProxyType
+
+  -keepclassmembers class de.blinkt.openvpn.VpnProfile,
+                          de.blinkt.openvpn.VpnProfile$ChangeLogEntry,
+                          de.blinkt.openvpn.core.Connection {
+      static final long serialVersionUID;
+      !static !transient <fields>;
+  }

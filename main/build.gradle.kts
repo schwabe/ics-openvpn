@@ -30,7 +30,7 @@ android {
     //compileSdkPreview = "UpsideDownCake"
 
     // Also update runcoverity.sh
-    ndkVersion = "30.0.14904198"
+    ndkVersion = "30.0.16248370"
 
     defaultConfig {
         minSdk = 24
@@ -144,8 +144,10 @@ android {
                 productFlavors["ovpn2"].signingConfig = signingConfigs.getByName("releaseOvpn2")
             }
 
+            /* Gooogle now forces even OSS project to include optimization */
             optimization {
-                enable = false
+                isMinifyEnabled = true
+                enable = true
             }
         }
         getByName("debug")

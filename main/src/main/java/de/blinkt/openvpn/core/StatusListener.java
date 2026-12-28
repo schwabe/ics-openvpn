@@ -52,6 +52,8 @@ public class StatusListener implements VpnStatus.LogListener, VpnStatus.ProfileN
             if (intent == null)
                 return null;
             Intent newIntent = new Intent(intent.getAction(), intent.getData());
+            newIntent.setComponent(intent.getComponent());
+
             if (intent.getExtras() != null)
                 newIntent.putExtras(intent.getExtras());
             return newIntent;

@@ -62,6 +62,7 @@ public class ShowProfileHistory extends Fragment {
         for (VpnProfile.ChangeLogEntry entry : vp.changesLog) {
             Date stamp = new Date(System.currentTimeMillis());
             changeLogBuilder.append(stamp.toString()).append(": ").append(entry.message);
+            changeLogBuilder.append('\n');
         }
 
         mConfigView.setText(changeLogBuilder.toString());

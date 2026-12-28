@@ -702,27 +702,28 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
         boolean useOpenVPN3 = VpnProfile.doUseOpenVPN3(this);
 
         // Open the Management Interface
-        if (!useOpenVPN3) {
+        OpenVPNManagement newManagement;
+        Runnable processThread;
+
+        if (useOpenVPN3) {
+            newManagement = O3Helper.instantiateOpenVPN3Core(this, mProfile);
+            processThread = (Runnable) newManagement;
+        }else {
+
             // start a Thread that handles incoming messages of the management socket
             OpenVpnManagementThread ovpnManagementThread = new OpenVpnManagementThread(mProfile, this);
             if (ovpnManagementThread.openManagementInterface(this)) {
                 Thread mSocketManagerThread = new Thread(ovpnManagementThread, "OpenVPNManagementThread");
                 mSocketManagerThread.start();
-                mManagement = ovpnManagementThread;
+                newManagement = ovpnManagementThread;
                 VpnStatus.logInfo("started Socket Thread");
+
+                processThread = new OpenVPNThread(this, argv, nativeLibraryDirectory, tmpDir);
+
             } else {
                 endVpnService();
                 return;
             }
-        }
-
-        Runnable processThread;
-        if (useOpenVPN3) {
-            OpenVPNManagement mOpenVPN3 = instantiateOpenVPN3Core();
-            processThread = (Runnable) mOpenVPN3;
-            mManagement = mOpenVPN3;
-        } else {
-            processThread = new OpenVPNThread(this, argv, nativeLibraryDirectory, tmpDir);
         }
 
         synchronized (mProcessLock) {
@@ -741,7 +742,8 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
         }
 
         final DeviceStateReceiver oldDeviceStateReceiver = mDeviceStateReceiver;
-        final DeviceStateReceiver newDeviceStateReceiver = new DeviceStateReceiver(mManagement);
+        final DeviceStateReceiver newDeviceStateReceiver = new DeviceStateReceiver(newManagement);
+        mManagement = newManagement;
 
         guiHandler.post(() -> {
             if (oldDeviceStateReceiver != null)
@@ -783,18 +785,6 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
             }
         }
     }
-
-    private OpenVPNManagement instantiateOpenVPN3Core() {
-        try {
-            Class<?> cl = Class.forName("de.blinkt.openvpn.core.OpenVPNThreadv3");
-            return (OpenVPNManagement) cl.getConstructor(OpenVPNService.class, VpnProfile.class).newInstance(this, mProfile);
-        } catch (IllegalArgumentException | InstantiationException | InvocationTargetException |
-                NoSuchMethodException | ClassNotFoundException | IllegalAccessException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
 
     @Override
     public IBinder asBinder() {

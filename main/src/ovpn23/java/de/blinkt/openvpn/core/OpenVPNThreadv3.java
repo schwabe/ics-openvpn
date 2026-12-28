@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2012-2026 Arne Schwabe
+ * Distributed under the GNU GPL v2 with additional terms. For full terms see the file doc/LICENSE.txt
+ */
+
 package de.blinkt.openvpn.core;
 
 import android.content.Context;
@@ -16,19 +21,15 @@ import net.openvpn.ovpn3.ClientAPI_OpenVPNClient;
 import net.openvpn.ovpn3.ClientAPI_OpenVPNClientHelper;
 import net.openvpn.ovpn3.ClientAPI_ProvideCreds;
 import net.openvpn.ovpn3.ClientAPI_Status;
-import net.openvpn.ovpn3.ClientAPI_StringVec;
 import net.openvpn.ovpn3.ClientAPI_TransportStats;
 import net.openvpn.ovpn3.DnsAddress;
 import net.openvpn.ovpn3.DnsDomain;
 import net.openvpn.ovpn3.DnsOptions;
-import net.openvpn.ovpn3.DnsOptions_ServersMap;
 import net.openvpn.ovpn3.DnsServer;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
-import java.util.Vector;
 
 import de.blinkt.openvpn.R;
 import de.blinkt.openvpn.VpnProfile;

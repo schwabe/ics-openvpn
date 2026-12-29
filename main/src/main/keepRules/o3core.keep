@@ -1,0 +1,2 @@
+# The swig binding just break when they are being optimised and this is a quite small code in general, so exclude it from optimisation
+-keep class net.openvpn.ovpn3.** {*; }

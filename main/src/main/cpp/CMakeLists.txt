@@ -140,6 +140,7 @@ set(openvpn_srcs
         src/openvpn/clinat.c
         src/openvpn/console.c
         src/openvpn/console_builtin.c
+        src/openvpn/control_msg.c
         src/openvpn/crypto.c
         src/openvpn/crypto_epoch.c
         src/openvpn/crypto_openssl.c
@@ -189,6 +190,8 @@ set(openvpn_srcs
         src/openvpn/platform.c
         src/openvpn/plugin.c
         src/openvpn/pool.c
+        src/openvpn/probe.c
+        src/openvpn/probe_client.c
         src/openvpn/proto.c
         src/openvpn/proxy.c
         src/openvpn/ps.c

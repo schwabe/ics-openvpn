@@ -36,8 +36,8 @@ android {
         minSdk = 24
         targetSdk = 37
         //targetSdkPreview = "UpsideDownCake"
-        versionCode = 225
-        versionName = "0.7.69"
+        versionCode = 226
+        versionName = "0.7.70"
         externalNativeBuild {
             cmake {
                 //arguments+= "-DCMAKE_VERBOSE_MAKEFILE=1"
